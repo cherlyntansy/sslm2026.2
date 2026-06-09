@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Secondary Science Leaders' Meeting Helpdesk</title>
+  <style>
+    :root {
+      --bg: #faf7ff;
+      --card: #ffffff;
+      --text: #231942;
+      --muted: #6b5f83;
+      --line: #ded0ff;
+      --primary: #6d28d9;
+      --primary-dark: #4c1d95;
+      --success: #137333;
+      --warning: #b06000;
+      --danger: #b3261e;
+      --shadow: 0 18px 50px rgba(76, 29, 149, 0.16);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Aptos Narrow', 'Aptos', 'Segoe UI', Arial, sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at top left, #eadcff 0, transparent 34rem), radial-gradient(circle at top right, #f3e8ff 0, transparent 28rem), var(--bg);
+      min-height: 100vh;
+    }
+    header {
+      padding: 44px 20px 24px;
+      text-align: center;
+    }
+    header .eyebrow {
+      color: var(--primary);
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      font-size: 0.78rem;
+    }
+    h1 {
+      margin: 10px auto 8px;
+      max-width: 900px;
+      font-size: clamp(2rem, 4vw, 3.25rem);
+      line-height: 1.05;
+    }
+    header p {
+      margin: 0 auto;
+      max-width: 760px;
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1.6;
+    }
+    main {
+      width: min(1080px, calc(100% - 32px));
+      margin: 0 auto 48px;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 20px;
+      align-items: start;
+    }
+    .card {
+      background: rgba(255,255,255,.94);
+      border: 1px solid rgba(217,223,235,.95);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .lookup { padding: 26px; }
+    label {
+      display: block;
+      font-weight: 750;
+      margin-bottom: 8px;
+    }
+    .hint { color: var(--muted); font-size: .94rem; margin-bottom: 12px; }
+    .search-wrap { position: relative; }
+    input[type="search"] {
+      width: 100%;
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      padding: 15px 16px;
+      font-size: 1.05rem;
+      outline: none;
+      background: white;
+      transition: border .15s, box-shadow .15s;
+    }
+    input[type="search"]:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(34,87,200,.12);
+    }
+    .dropdown {
+      position: absolute;
+      z-index: 20;
+      left: 0; right: 0; top: calc(100% + 8px);
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: 0 18px 44px rgba(20,35,70,.18);
+      max-height: 310px;
+      overflow: auto;
+      display: none;
+    }
+    .dropdown.visible { display: block; }
+    .option {
+      width: 100%;
+      padding: 13px 14px;
+      border: 0;
+      background: white;
+      text-align: left;
+      cursor: pointer;
+      border-bottom: 1px solid #eef1f7;
+    }
+    .option:hover, .option:focus { background: #f2f6ff; outline: none; }
+    .option strong { display: block; font-size: 1rem; color: var(--text); }
+    .option span { display: block; margin-top: 2px; color: var(--muted); font-size: .9rem; }
+    .empty {
+      padding: 14px;
+      color: var(--muted);
+    }
+    .result {
+      margin-top: 24px;
+      display: none;
+    }
+    .result.visible { display: block; }
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .field {
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      padding: 16px;
+      background: #fbfcff;
+      min-height: 86px;
+    }
+    .field.full { grid-column: 1 / -1; }
+    .field .label {
+      color: var(--muted);
+      font-size: .8rem;
+      font-weight: 800;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      margin-bottom: 7px;
+    }
+    .field .value { font-weight: 740; line-height: 1.4; word-break: break-word; }
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .btn {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      text-decoration: none;
+      border-radius: 13px;
+      padding: 13px 16px;
+      color: white;
+      background: var(--primary);
+      font-weight: 800;
+      border: 0;
+      cursor: pointer;
+      min-height: 48px;
+    }
+    .btn:hover { background: var(--primary-dark); }
+    .btn.secondary { background: #334155; }
+    .btn.secondary:hover { background: #1f2937; }
+    aside { padding: 20px; }
+    aside h2 { margin: 2px 0 14px; font-size: 1.18rem; }
+    .status-item {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 10px;
+      background: #fbfcff;
+    }
+    .status-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      font-weight: 750;
+    }
+    .pill {
+      white-space: nowrap;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: .76rem;
+      font-weight: 850;
+      color: white;
+      background: var(--muted);
+    }
+    .pill.ok { background: var(--success); }
+    .pill.warn { background: var(--warning); }
+    .pill.fail { background: var(--danger); }
+    .status-detail { color: var(--muted); font-size: .88rem; margin-top: 7px; line-height: 1.45; }
+    .notice {
+      margin-top: 18px;
+      border-left: 4px solid var(--primary);
+      padding: 12px 14px;
+      background: #eef4ff;
+      color: #24406f;
+      border-radius: 10px;
+      line-height: 1.45;
+      font-size: .94rem;
+    }
+    footer {
+      width: min(1080px, calc(100% - 32px));
+      margin: -24px auto 36px;
+      color: var(--muted);
+      font-size: .9rem;
+      text-align: center;
+    }
+    @media (max-width: 860px) {
+      main { grid-template-columns: 1fr; }
+      .result-grid, .actions { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="eyebrow">Self-Service Helpdesk</div>
+    <h1>Secondary Science Leaders' Meeting</h1>
+    <p>Enter your name to retrieve your registered day, plenary link, and breakout session details.</p>
+  </header>
+
+  <main>
+    <section class="card lookup" aria-labelledby="lookup-title">
+      <h2 id="lookup-title">Find your meeting details</h2>
+      <label for="nameSearch">Participant name</label>
+      <div class="hint">Start typing. Select the closest matching name from the dropdown.</div>
+      <div class="search-wrap">
+        <input id="nameSearch" type="search" autocomplete="off" placeholder="e.g. Tan Mei Ling">
+        <div id="dropdown" class="dropdown" role="listbox" aria-label="Matching participants"></div>
+      </div>
+
+      <div id="result" class="result" aria-live="polite">
+        <div class="result-grid">
+          <div class="field"><div class="label">Name</div><div id="rName" class="value">-</div></div>
+          <div class="field"><div class="label">School</div><div id="rSchool" class="value">-</div></div>
+          <div class="field"><div class="label">Registered Day</div><div id="rDay" class="value">-</div></div>
+          <div class="field"><div class="label">Date</div><div id="rDate" class="value">-</div></div>
+          <div class="field full"><div class="label">Breakout Session</div><div id="rBreakout" class="value">-</div></div>
+        </div>
+        <div class="actions">
+          <a id="mainBtn" class="btn" target="_blank" rel="noopener">Open main Teams session</a>
+          <a id="breakoutBtn" class="btn secondary" target="_blank" rel="noopener">Open breakout Teams session</a>
+        </div>
+      </div>
+    </section>
+
+    <aside class="card" aria-labelledby="status-title">
+      <h2 id="status-title">Data status</h2>
+      <div id="statusPanel"></div>
+      <div class="notice">Teams URLs are intentionally shown only as buttons, never as visible text, so long links will not be truncated or copied incorrectly.</div>
+    </aside>
+  </main>
+
+  <footer>For assistance, contact the event organiser.</footer>
+
+  
+</body>
+</html>
