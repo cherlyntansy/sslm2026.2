@@ -1,264 +1,1285 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Secondary Science Leaders' Meeting Helpdesk</title>
-  <style>
-    :root {
-      --bg: #faf7ff;
-      --card: #ffffff;
-      --text: #231942;
-      --muted: #6b5f83;
-      --line: #ded0ff;
-      --primary: #6d28d9;
-      --primary-dark: #4c1d95;
-      --success: #137333;
-      --warning: #b06000;
-      --danger: #b3261e;
-      --shadow: 0 18px 50px rgba(76, 29, 149, 0.16);
-      --radius: 18px;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: 'Aptos Narrow', 'Aptos', 'Segoe UI', Arial, sans-serif;
-      color: var(--text);
-      background: radial-gradient(circle at top left, #eadcff 0, transparent 34rem), radial-gradient(circle at top right, #f3e8ff 0, transparent 28rem), var(--bg);
-      min-height: 100vh;
-    }
-    header {
-      padding: 44px 20px 24px;
-      text-align: center;
-    }
-    header .eyebrow {
-      color: var(--primary);
-      font-weight: 700;
-      letter-spacing: .08em;
-      text-transform: uppercase;
-      font-size: 0.78rem;
-    }
-    h1 {
-      margin: 10px auto 8px;
-      max-width: 900px;
-      font-size: clamp(2rem, 4vw, 3.25rem);
-      line-height: 1.05;
-    }
-    header p {
-      margin: 0 auto;
-      max-width: 760px;
-      color: var(--muted);
-      font-size: 1.05rem;
-      line-height: 1.6;
-    }
-    main {
-      width: min(1080px, calc(100% - 32px));
-      margin: 0 auto 48px;
-      display: grid;
-      grid-template-columns: 1fr 340px;
-      gap: 20px;
-      align-items: start;
-    }
-    .card {
-      background: rgba(255,255,255,.94);
-      border: 1px solid rgba(217,223,235,.95);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-    }
-    .lookup { padding: 26px; }
-    label {
-      display: block;
-      font-weight: 750;
-      margin-bottom: 8px;
-    }
-    .hint { color: var(--muted); font-size: .94rem; margin-bottom: 12px; }
-    .search-wrap { position: relative; }
-    input[type="search"] {
-      width: 100%;
-      border: 1.5px solid var(--line);
-      border-radius: 14px;
-      padding: 15px 16px;
-      font-size: 1.05rem;
-      outline: none;
-      background: white;
-      transition: border .15s, box-shadow .15s;
-    }
-    input[type="search"]:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 4px rgba(34,87,200,.12);
-    }
-    .dropdown {
-      position: absolute;
-      z-index: 20;
-      left: 0; right: 0; top: calc(100% + 8px);
-      background: white;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      box-shadow: 0 18px 44px rgba(20,35,70,.18);
-      max-height: 310px;
-      overflow: auto;
-      display: none;
-    }
-    .dropdown.visible { display: block; }
-    .option {
-      width: 100%;
-      padding: 13px 14px;
-      border: 0;
-      background: white;
-      text-align: left;
-      cursor: pointer;
-      border-bottom: 1px solid #eef1f7;
-    }
-    .option:hover, .option:focus { background: #f2f6ff; outline: none; }
-    .option strong { display: block; font-size: 1rem; color: var(--text); }
-    .option span { display: block; margin-top: 2px; color: var(--muted); font-size: .9rem; }
-    .empty {
-      padding: 14px;
-      color: var(--muted);
-    }
-    .result {
-      margin-top: 24px;
-      display: none;
-    }
-    .result.visible { display: block; }
-    .result-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-    }
-    .field {
-      border: 1px solid var(--line);
-      border-radius: 15px;
-      padding: 16px;
-      background: #fbfcff;
-      min-height: 86px;
-    }
-    .field.full { grid-column: 1 / -1; }
-    .field .label {
-      color: var(--muted);
-      font-size: .8rem;
-      font-weight: 800;
-      letter-spacing: .04em;
-      text-transform: uppercase;
-      margin-bottom: 7px;
-    }
-    .field .value { font-weight: 740; line-height: 1.4; word-break: break-word; }
-    .actions {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-      margin-top: 16px;
-    }
-    .btn {
-      display: inline-flex;
-      justify-content: center;
-      align-items: center;
-      text-decoration: none;
-      border-radius: 13px;
-      padding: 13px 16px;
-      color: white;
-      background: var(--primary);
-      font-weight: 800;
-      border: 0;
-      cursor: pointer;
-      min-height: 48px;
-    }
-    .btn:hover { background: var(--primary-dark); }
-    .btn.secondary { background: #334155; }
-    .btn.secondary:hover { background: #1f2937; }
-    aside { padding: 20px; }
-    aside h2 { margin: 2px 0 14px; font-size: 1.18rem; }
-    .status-item {
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 13px;
-      margin-bottom: 10px;
-      background: #fbfcff;
-    }
-    .status-line {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      align-items: center;
-      font-weight: 750;
-    }
-    .pill {
-      white-space: nowrap;
-      border-radius: 999px;
-      padding: 4px 9px;
-      font-size: .76rem;
-      font-weight: 850;
-      color: white;
-      background: var(--muted);
-    }
-    .pill.ok { background: var(--success); }
-    .pill.warn { background: var(--warning); }
-    .pill.fail { background: var(--danger); }
-    .status-detail { color: var(--muted); font-size: .88rem; margin-top: 7px; line-height: 1.45; }
-    .notice {
-      margin-top: 18px;
-      border-left: 4px solid var(--primary);
-      padding: 12px 14px;
-      background: #eef4ff;
-      color: #24406f;
-      border-radius: 10px;
-      line-height: 1.45;
-      font-size: .94rem;
-    }
-    footer {
-      width: min(1080px, calc(100% - 32px));
-      margin: -24px auto 36px;
-      color: var(--muted);
-      font-size: .9rem;
-      text-align: center;
-    }
-    @media (max-width: 860px) {
-      main { grid-template-columns: 1fr; }
-      .result-grid, .actions { grid-template-columns: 1fr; }
-    }
-  </style>
-</head>
-<body>
-  <header>
-    <div class="eyebrow">Self-Service Helpdesk</div>
-    <h1>Secondary Science Leaders' Meeting</h1>
-    <p>Enter your name to retrieve your registered day, plenary link, and breakout session details.</p>
-  </header>
+<!DOCTYPE html> 
 
-  <main>
-    <section class="card lookup" aria-labelledby="lookup-title">
-      <h2 id="lookup-title">Find your meeting details</h2>
-      <label for="nameSearch">Participant name</label>
-      <div class="hint">Start typing. Select the closest matching name from the dropdown.</div>
-      <div class="search-wrap">
-        <input id="nameSearch" type="search" autocomplete="off" placeholder="e.g. Tan Mei Ling">
-        <div id="dropdown" class="dropdown" role="listbox" aria-label="Matching participants"></div>
-      </div>
+<html lang="en"> 
 
-      <div id="result" class="result" aria-live="polite">
-        <div class="result-grid">
-          <div class="field"><div class="label">Name</div><div id="rName" class="value">-</div></div>
-          <div class="field"><div class="label">School</div><div id="rSchool" class="value">-</div></div>
-          <div class="field"><div class="label">Registered Day</div><div id="rDay" class="value">-</div></div>
-          <div class="field"><div class="label">Date</div><div id="rDate" class="value">-</div></div>
-          <div class="field full"><div class="label">Breakout Session</div><div id="rBreakout" class="value">-</div></div>
-        </div>
-        <div class="actions">
-          <a id="mainBtn" class="btn" target="_blank" rel="noopener">Open main Teams session</a>
-          <a id="breakoutBtn" class="btn secondary" target="_blank" rel="noopener">Open breakout Teams session</a>
-        </div>
-      </div>
-    </section>
+<head> 
 
-    <aside class="card" aria-labelledby="status-title">
-      <h2 id="status-title">Data status</h2>
-      <div id="statusPanel"></div>
-      <div class="notice">Teams URLs are intentionally shown only as buttons, never as visible text, so long links will not be truncated or copied incorrectly.</div>
-    </aside>
-  </main>
+<meta charset="UTF-8"> 
 
-  <footer>For assistance, contact the event organiser.</footer>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"> 
 
-  
-</body>
-</html>
+<title>Secondary Science Leaders' Meeting — Helpdesk</title> 
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"> 
+
+<style> 
+
+  :root { 
+
+    --bg: #f4f1ec; 
+
+    --surface: #ffffff; 
+
+    --ink: #1a1a2e; 
+
+    --ink-muted: #6b6b80; 
+
+    --accent: #1a5c96; 
+
+    --accent-light: #e8f0f9; 
+
+    --accent-hover: #134a7a; 
+
+    --green: #1a7a4a; 
+
+    --green-light: #e8f5ed; 
+
+    --red: #b83232; 
+
+    --red-light: #fdf0f0; 
+
+    --amber: #8a6200; 
+
+    --amber-light: #fdf6e3; 
+
+    --border: #ddd8d0; 
+
+    --radius: 12px; 
+
+    --shadow: 0 4px 24px rgba(26,26,46,0.08); 
+
+  } 
+
+ 
+
+  * { box-sizing: border-box; margin: 0; padding: 0; } 
+
+ 
+
+  body { 
+
+    font-family: 'DM Sans', sans-serif; 
+
+    background: var(--bg); 
+
+    color: var(--ink); 
+
+    min-height: 100vh; 
+
+    padding: 40px 20px 80px; 
+
+  } 
+
+ 
+
+  .page-header { 
+
+    text-align: center; 
+
+    margin-bottom: 40px; 
+
+  } 
+
+ 
+
+  .page-header .eyebrow { 
+
+    font-size: 11px; 
+
+    font-weight: 600; 
+
+    letter-spacing: 0.15em; 
+
+    text-transform: uppercase; 
+
+    color: var(--accent); 
+
+    margin-bottom: 10px; 
+
+  } 
+
+ 
+
+  .page-header h1 { 
+
+    font-family: 'DM Serif Display', serif; 
+
+    font-size: clamp(28px, 5vw, 42px); 
+
+    color: var(--ink); 
+
+    line-height: 1.15; 
+
+    margin-bottom: 10px; 
+
+  } 
+
+ 
+
+  .page-header p { 
+
+    font-size: 15px; 
+
+    color: var(--ink-muted); 
+
+    font-weight: 300; 
+
+  } 
+
+ 
+
+  .card { 
+
+    background: var(--surface); 
+
+    border-radius: var(--radius); 
+
+    box-shadow: var(--shadow); 
+
+    padding: 32px; 
+
+    max-width: 620px; 
+
+    margin: 0 auto 24px; 
+
+    border: 1px solid var(--border); 
+
+  } 
+
+ 
+
+  .status-panel { 
+
+    max-width: 620px; 
+
+    margin: 0 auto 24px; 
+
+  } 
+
+ 
+
+  .status-panel details { 
+
+    background: var(--surface); 
+
+    border: 1px solid var(--border); 
+
+    border-radius: var(--radius); 
+
+    overflow: hidden; 
+
+  } 
+
+ 
+
+  .status-panel summary { 
+
+    display: flex; 
+
+    align-items: center; 
+
+    gap: 10px; 
+
+    padding: 14px 20px; 
+
+    cursor: pointer; 
+
+    font-size: 13px; 
+
+    font-weight: 500; 
+
+    color: var(--ink-muted); 
+
+    list-style: none; 
+
+    user-select: none; 
+
+  } 
+
+ 
+
+  .status-panel summary::-webkit-details-marker { display: none; } 
+
+  .status-panel summary::after { content: '\25BE'; margin-left: auto; font-size: 11px; } 
+
+  .status-panel details[open] summary::after { content: '\25B4'; } 
+
+ 
+
+  .status-dot { 
+
+    width: 8px; height: 8px; 
+
+    border-radius: 50%; 
+
+    background: var(--amber); 
+
+    flex-shrink: 0; 
+
+    transition: background 0.3s; 
+
+  } 
+
+  .status-dot.ok { background: var(--green); } 
+
+  .status-dot.error { background: var(--red); } 
+
+ 
+
+  .status-body { 
+
+    padding: 0 20px 16px; 
+
+    display: flex; 
+
+    flex-direction: column; 
+
+    gap: 8px; 
+
+  } 
+
+ 
+
+  .status-row { 
+
+    display: flex; 
+
+    align-items: center; 
+
+    gap: 10px; 
+
+    font-size: 13px; 
+
+    padding: 8px 12px; 
+
+    border-radius: 8px; 
+
+    background: var(--bg); 
+
+  } 
+
+ 
+
+  .status-row .label { color: var(--ink-muted); flex: 1; } 
+
+  .status-row .count { font-weight: 600; color: var(--ink); } 
+
+  .status-row .badge { 
+
+    font-size: 11px; 
+
+    font-weight: 600; 
+
+    padding: 2px 8px; 
+
+    border-radius: 99px; 
+
+  } 
+
+  .badge-ok { background: var(--green-light); color: var(--green); } 
+
+  .badge-loading { background: var(--amber-light); color: var(--amber); } 
+
+  .badge-error { background: var(--red-light); color: var(--red); } 
+
+ 
+
+  .search-label { 
+
+    font-size: 13px; 
+
+    font-weight: 600; 
+
+    letter-spacing: 0.04em; 
+
+    color: var(--ink-muted); 
+
+    text-transform: uppercase; 
+
+    margin-bottom: 10px; 
+
+    display: block; 
+
+  } 
+
+ 
+
+  .search-wrapper { position: relative; } 
+
+ 
+
+  .search-wrapper svg { 
+
+    position: absolute; 
+
+    left: 14px; 
+
+    top: 50%; 
+
+    transform: translateY(-50%); 
+
+    color: var(--ink-muted); 
+
+    pointer-events: none; 
+
+  } 
+
+ 
+
+  #nameInput { 
+
+    width: 100%; 
+
+    padding: 14px 14px 14px 44px; 
+
+    font-family: 'DM Sans', sans-serif; 
+
+    font-size: 16px; 
+
+    border: 2px solid var(--border); 
+
+    border-radius: 10px; 
+
+    background: var(--bg); 
+
+    color: var(--ink); 
+
+    outline: none; 
+
+    transition: border-color 0.2s; 
+
+  } 
+
+ 
+
+  #nameInput:focus { border-color: var(--accent); background: #fff; } 
+
+ 
+
+  #dropdown { 
+
+    position: absolute; 
+
+    top: calc(100% + 6px); 
+
+    left: 0; right: 0; 
+
+    background: var(--surface); 
+
+    border: 1px solid var(--border); 
+
+    border-radius: 10px; 
+
+    box-shadow: 0 8px 32px rgba(26,26,46,0.12); 
+
+    max-height: 220px; 
+
+    overflow-y: auto; 
+
+    z-index: 100; 
+
+    display: none; 
+
+  } 
+
+ 
+
+  #dropdown.visible { display: block; } 
+
+ 
+
+  .dropdown-item { 
+
+    padding: 11px 16px; 
+
+    font-size: 14px; 
+
+    cursor: pointer; 
+
+    border-bottom: 1px solid var(--bg); 
+
+    transition: background 0.1s; 
+
+    display: flex; 
+
+    flex-direction: column; 
+
+    gap: 2px; 
+
+  } 
+
+ 
+
+  .dropdown-item:last-child { border-bottom: none; } 
+
+  .dropdown-item:hover, .dropdown-item.active { background: var(--accent-light); } 
+
+  .dropdown-item .name { font-weight: 500; } 
+
+  .dropdown-item .school { font-size: 12px; color: var(--ink-muted); } 
+
+ 
+
+  .dropdown-empty { 
+
+    padding: 16px; 
+
+    text-align: center; 
+
+    color: var(--ink-muted); 
+
+    font-size: 14px; 
+
+  } 
+
+ 
+
+  #resultCard { 
+
+    display: none; 
+
+    animation: fadeUp 0.3s ease; 
+
+  } 
+
+ 
+
+  @keyframes fadeUp { 
+
+    from { opacity: 0; transform: translateY(10px); } 
+
+    to { opacity: 1; transform: translateY(0); } 
+
+  } 
+
+ 
+
+  .result-header { 
+
+    display: flex; 
+
+    align-items: flex-start; 
+
+    gap: 16px; 
+
+    margin-bottom: 24px; 
+
+    padding-bottom: 20px; 
+
+    border-bottom: 1px solid var(--border); 
+
+  } 
+
+ 
+
+  .avatar { 
+
+    width: 48px; height: 48px; 
+
+    border-radius: 12px; 
+
+    background: var(--accent-light); 
+
+    display: flex; 
+
+    align-items: center; 
+
+    justify-content: center; 
+
+    font-family: 'DM Serif Display', serif; 
+
+    font-size: 20px; 
+
+    color: var(--accent); 
+
+    flex-shrink: 0; 
+
+  } 
+
+ 
+
+  .result-name { 
+
+    font-family: 'DM Serif Display', serif; 
+
+    font-size: 22px; 
+
+    color: var(--ink); 
+
+    line-height: 1.2; 
+
+  } 
+
+ 
+
+  .result-school { 
+
+    font-size: 13px; 
+
+    color: var(--ink-muted); 
+
+    margin-top: 3px; 
+
+  } 
+
+ 
+
+  .info-grid { display: grid; gap: 12px; } 
+
+ 
+
+  .info-item { 
+
+    background: var(--bg); 
+
+    border-radius: 10px; 
+
+    padding: 14px 16px; 
+
+    display: flex; 
+
+    flex-direction: column; 
+
+    gap: 4px; 
+
+  } 
+
+ 
+
+  .info-item .info-label { 
+
+    font-size: 11px; 
+
+    font-weight: 600; 
+
+    letter-spacing: 0.08em; 
+
+    text-transform: uppercase; 
+
+    color: var(--ink-muted); 
+
+  } 
+
+ 
+
+  .info-item .info-value { 
+
+    font-size: 15px; 
+
+    font-weight: 500; 
+
+    color: var(--ink); 
+
+  } 
+
+ 
+
+  .day-badge { 
+
+    display: inline-flex; 
+
+    align-items: center; 
+
+    gap: 6px; 
+
+    background: var(--accent-light); 
+
+    color: var(--accent); 
+
+    font-size: 14px; 
+
+    font-weight: 600; 
+
+    padding: 4px 12px; 
+
+    border-radius: 99px; 
+
+    width: fit-content; 
+
+  } 
+
+ 
+
+  .link-btn { 
+
+    display: inline-flex; 
+
+    align-items: center; 
+
+    gap: 8px; 
+
+    padding: 10px 18px; 
+
+    border-radius: 8px; 
+
+    font-family: 'DM Sans', sans-serif; 
+
+    font-size: 14px; 
+
+    font-weight: 600; 
+
+    text-decoration: none; 
+
+    transition: all 0.2s; 
+
+    margin-top: 6px; 
+
+    width: 100%; 
+
+    justify-content: center; 
+
+  } 
+
+ 
+
+  .link-btn-primary { background: var(--accent); color: #fff; border: none; } 
+
+  .link-btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(26,92,150,0.25); } 
+
+  .link-btn-secondary { background: var(--surface); color: var(--accent); border: 2px solid var(--accent-light); } 
+
+  .link-btn-secondary:hover { background: var(--accent-light); } 
+
+ 
+
+  .sessions-grid { 
+
+    display: grid; 
+
+    gap: 12px; 
+
+    grid-template-columns: 1fr 1fr; 
+
+  } 
+
+ 
+
+  @media (max-width: 480px) { .sessions-grid { grid-template-columns: 1fr; } } 
+
+ 
+
+  .session-card { 
+
+    background: var(--bg); 
+
+    border-radius: 10px; 
+
+    padding: 16px; 
+
+    display: flex; 
+
+    flex-direction: column; 
+
+    gap: 8px; 
+
+  } 
+
+ 
+
+  .session-type-label { 
+
+    font-size: 10px; 
+
+    font-weight: 700; 
+
+    letter-spacing: 0.1em; 
+
+    text-transform: uppercase; 
+
+    color: var(--ink-muted); 
+
+  } 
+
+ 
+
+  .session-title { 
+
+    font-size: 14px; 
+
+    font-weight: 500; 
+
+    color: var(--ink); 
+
+    line-height: 1.35; 
+
+  } 
+
+ 
+
+  .footer { 
+
+    text-align: center; 
+
+    font-size: 12px; 
+
+    color: var(--ink-muted); 
+
+    margin-top: 40px; 
+
+  } 
+
+ 
+
+  @keyframes spin { to { transform: rotate(360deg); } } 
+
+</style> 
+
+</head> 
+
+<body> 
+
+ 
+
+<header class="page-header"> 
+
+  <img src="banner.gif" alt="Banner" 
+
+       style="display: block; max-width: 620px; width: 100%; margin: 20px auto 0; border-radius: 12px;"> 
+
+  <br> 
+
+  <p>Self-Service Helpdesk &mdash; Enter your name to retrieve your session details</p> 
+
+</header> 
+
+ 
+
+<!-- Search Card --> 
+
+<div class="card"> 
+
+  <label class="search-label" for="nameInput">Your Name</label> 
+
+  <div class="search-wrapper"> 
+
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"> 
+
+      <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/> 
+
+    </svg> 
+
+    <input type="text" id="nameInput" placeholder="Start typing your name..." autocomplete="off" /> 
+
+    <div id="dropdown"></div> 
+
+  </div> 
+
+</div> 
+
+ 
+
+<!-- Result Card --> 
+
+<div class="card" id="resultCard"> 
+
+  <div class="result-header"> 
+
+    <div class="avatar" id="avatarInitial">?</div> 
+
+    <div> 
+
+      <div class="result-name" id="resultName">-</div> 
+
+      <div class="result-school" id="resultSchool">-</div> 
+
+    </div> 
+
+  </div> 
+
+ 
+
+  <div class="info-grid"> 
+
+    <div class="info-item"> 
+
+      <span class="info-label">Registered Day</span> 
+
+      <span class="info-value"> 
+
+        <span class="day-badge" id="resultDay">-</span> 
+
+      </span> 
+
+    </div> 
+
+ 
+
+    <div class="sessions-grid"> 
+
+      <div class="session-card"> 
+
+        <span class="session-type-label">Main Session</span> 
+
+        <span class="session-title" id="mainTitle">-</span> 
+
+        <a href="#" class="link-btn link-btn-primary" id="mainLink" target="_blank" rel="noopener"> 
+
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 10l5-5m0 0h-4m4 0v4M9 15l-5 5m0 0h4m-4 0v-4"/></svg> 
+
+          Join Main Session 
+
+        </a> 
+
+      </div> 
+
+      <div class="session-card"> 
+
+        <span class="session-type-label">Breakout Session</span> 
+
+        <span class="session-title" id="breakoutTitle">-</span> 
+
+        <a href="#" class="link-btn link-btn-secondary" id="breakoutLink" target="_blank" rel="noopener"> 
+
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 10l5-5m0 0h-4m4 0v4M9 15l-5 5m0 0h4m-4 0v-4"/></svg> 
+
+          Join Breakout 
+
+        </a> 
+
+      </div> 
+
+    </div> 
+
+  </div> 
+
+</div> 
+
+ 
+
+<div class="status-panel"> 
+
+  <details> 
+
+    <summary> 
+
+      <span class="status-dot" id="globalDot"></span> 
+
+      <span id="globalStatus">Checking data connection...</span> 
+
+    </summary> 
+
+    <div class="status-body"> 
+
+      <div class="status-row"> 
+
+        <span class="label">Participant list</span> 
+
+        <span class="count" id="participantCount">-</span> 
+
+        <span class="badge badge-loading" id="participantBadge">Loading</span> 
+
+      </div> 
+
+      <div class="status-row"> 
+
+        <span class="label">Session list</span> 
+
+        <span class="count" id="sessionCount">-</span> 
+
+        <span class="badge badge-loading" id="sessionBadge">Loading</span> 
+
+      </div> 
+
+    </div> 
+
+  </details> 
+
+</div> 
+
+ 
+
+<footer class="footer"> </footer> 
+
+ 
+
+<script> 
+
+// ----------------------------------------------- 
+
+// CONFIGURATION — replace with your Sheet ID 
+
+// ----------------------------------------------- 
+
+const SHEET_ID = "YOUR_GOOGLE_SHEET_ID_HERE"; 
+
+ 
+
+const PARTICIPANTS_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Participants`; 
+
+const SESSIONS_URL     = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Sessions`; 
+
+ 
+
+let participants = []; 
+
+let sessions = []; 
+
+ 
+
+function parseCSV(text) { 
+
+  const lines = text.trim().split(/\r?\n/); 
+
+  const headers = parseCSVRow(lines[0]).map(h => h.trim().toLowerCase()); 
+
+  return lines.slice(1).map(line => { 
+
+    const vals = parseCSVRow(line); 
+
+    const obj = {}; 
+
+    headers.forEach((h, i) => obj[h] = (vals[i] || "").trim()); 
+
+    return obj; 
+
+  }).filter(row => Object.values(row).some(v => v)); 
+
+} 
+
+ 
+
+function parseCSVRow(line) { 
+
+  const result = []; 
+
+  let cur = "", inQuote = false; 
+
+  for (let i = 0; i < line.length; i++) { 
+
+    const c = line[i]; 
+
+    if (c === '"') { 
+
+      if (inQuote && line[i+1] === '"') { cur += '"'; i++; } 
+
+      else inQuote = !inQuote; 
+
+    } else if (c === ',' && !inQuote) { 
+
+      result.push(cur); cur = ""; 
+
+    } else { 
+
+      cur += c; 
+
+    } 
+
+  } 
+
+  result.push(cur); 
+
+  return result; 
+
+} 
+
+ 
+
+function setStatus(elId, badgeId, dotClass, badgeClass, badgeText, count) { 
+
+  document.getElementById(elId).textContent = count !== null ? `${count} rows` : "-"; 
+
+  const badge = document.getElementById(badgeId); 
+
+  badge.textContent = badgeText; 
+
+  badge.className = `badge ${badgeClass}`; 
+
+} 
+
+ 
+
+async function loadData() { 
+
+  let pOk = false, sOk = false; 
+
+ 
+
+  try { 
+
+    const res = await fetch(PARTICIPANTS_URL); 
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`); 
+
+    const text = await res.text(); 
+
+    participants = parseCSV(text); 
+
+    setStatus("participantCount", "participantBadge", "ok", "badge-ok", "Loaded", participants.length); 
+
+    pOk = true; 
+
+  } catch (e) { 
+
+    setStatus("participantCount", "participantBadge", "error", "badge-error", "Error", null); 
+
+    console.error("Participants fetch error:", e); 
+
+  } 
+
+ 
+
+  try { 
+
+    const res = await fetch(SESSIONS_URL); 
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`); 
+
+    const text = await res.text(); 
+
+    sessions = parseCSV(text); 
+
+    setStatus("sessionCount", "sessionBadge", "ok", "badge-ok", "Loaded", sessions.length); 
+
+    sOk = true; 
+
+  } catch (e) { 
+
+    setStatus("sessionCount", "sessionBadge", "error", "badge-error", "Error", null); 
+
+    console.error("Sessions fetch error:", e); 
+
+  } 
+
+ 
+
+  const dot = document.getElementById("globalDot"); 
+
+  const label = document.getElementById("globalStatus"); 
+
+  if (pOk && sOk) { 
+
+    dot.className = "status-dot ok"; 
+
+    label.textContent = `Data loaded - ${participants.length} participants, ${sessions.length} sessions`; 
+
+  } else { 
+
+    dot.className = "status-dot error"; 
+
+    label.textContent = "Data load error - expand for details"; 
+
+  } 
+
+} 
+
+ 
+
+function fuzzyMatch(query, name) { 
+
+  query = query.toLowerCase(); 
+
+  name = name.toLowerCase(); 
+
+  if (name.includes(query)) return true; 
+
+  let qi = 0; 
+
+  for (let i = 0; i < name.length && qi < query.length; i++) { 
+
+    if (name[i] === query[qi]) qi++; 
+
+  } 
+
+  return qi === query.length; 
+
+} 
+
+ 
+
+const nameInput = document.getElementById("nameInput"); 
+
+const dropdown  = document.getElementById("dropdown"); 
+
+let activeIdx = -1; 
+
+ 
+
+nameInput.addEventListener("input", () => { 
+
+  const q = nameInput.value.trim(); 
+
+  activeIdx = -1; 
+
+  if (q.length < 2) { dropdown.classList.remove("visible"); return; } 
+
+ 
+
+  const matches = participants.filter(p => fuzzyMatch(q, p.name)).slice(0, 8); 
+
+  if (matches.length === 0) { 
+
+    dropdown.innerHTML = `<div class="dropdown-empty">No matches found</div>`; 
+
+  } else { 
+
+    dropdown.innerHTML = matches.map((p, i) => 
+
+      `<div class="dropdown-item" data-idx="${i}" data-name="${p.name}"> 
+
+        <span class="name">${p.name}</span> 
+
+        <span class="school">${p.school}</span> 
+
+      </div>` 
+
+    ).join(""); 
+
+    dropdown.querySelectorAll(".dropdown-item").forEach(el => { 
+
+      el.addEventListener("mousedown", () => selectParticipant(matches[+el.dataset.idx])); 
+
+    }); 
+
+  } 
+
+  dropdown.classList.add("visible"); 
+
+  dropdown._matches = matches; 
+
+}); 
+
+ 
+
+nameInput.addEventListener("keydown", e => { 
+
+  const items = dropdown.querySelectorAll(".dropdown-item"); 
+
+  if (!items.length) return; 
+
+  if (e.key === "ArrowDown") { 
+
+    e.preventDefault(); 
+
+    activeIdx = Math.min(activeIdx + 1, items.length - 1); 
+
+  } else if (e.key === "ArrowUp") { 
+
+    e.preventDefault(); 
+
+    activeIdx = Math.max(activeIdx - 1, 0); 
+
+  } else if (e.key === "Enter" && activeIdx >= 0) { 
+
+    e.preventDefault(); 
+
+    selectParticipant(dropdown._matches[activeIdx]); 
+
+    return; 
+
+  } else return; 
+
+  items.forEach((el, i) => el.classList.toggle("active", i === activeIdx)); 
+
+}); 
+
+ 
+
+document.addEventListener("click", e => { 
+
+  if (!e.target.closest(".search-wrapper")) dropdown.classList.remove("visible"); 
+
+}); 
+
+ 
+
+function selectParticipant(p) { 
+
+  dropdown.classList.remove("visible"); 
+
+  nameInput.value = p.name; 
+
+ 
+
+  const main = sessions.find(s => 
+
+    String(s.day).trim() === String(p.day).trim() && 
+
+    s.type.toLowerCase().trim() === "main" 
+
+  ); 
+
+ 
+
+  const breakout = sessions.find(s => 
+
+    String(s.day).trim() === String(p.day).trim() && 
+
+    s.title.trim().toLowerCase() === p.breakouttitle.trim().toLowerCase() 
+
+  ); 
+
+ 
+
+  document.getElementById("avatarInitial").textContent = p.name.charAt(0).toUpperCase(); 
+
+  document.getElementById("resultName").textContent    = p.name; 
+
+  document.getElementById("resultSchool").textContent  = p.school; 
+
+  document.getElementById("resultDay").textContent     = p.day; 
+
+ 
+
+  document.getElementById("mainTitle").textContent     = main     ? main.title     : "Not found"; 
+
+  document.getElementById("breakoutTitle").textContent = breakout ? breakout.title : p.breakouttitle || "Not found"; 
+
+ 
+
+  const mainLink = document.getElementById("mainLink"); 
+
+  if (main && main.url) { 
+
+    mainLink.href = main.url; 
+
+    mainLink.style.opacity = "1"; 
+
+    mainLink.style.pointerEvents = "auto"; 
+
+  } else { 
+
+    mainLink.href = "#"; 
+
+    mainLink.style.opacity = "0.4"; 
+
+    mainLink.style.pointerEvents = "none"; 
+
+  } 
+
+ 
+
+  const breakoutLink = document.getElementById("breakoutLink"); 
+
+  if (breakout && breakout.url) { 
+
+    breakoutLink.href = breakout.url; 
+
+    breakoutLink.style.opacity = "1"; 
+
+    breakoutLink.style.pointerEvents = "auto"; 
+
+  } else { 
+
+    breakoutLink.href = "#"; 
+
+    breakoutLink.style.opacity = "0.4"; 
+
+    breakoutLink.style.pointerEvents = "none"; 
+
+  } 
+
+ 
+
+  document.getElementById("resultCard").style.display = "block"; 
+
+} 
+
+ 
+
+loadData(); 
+
+</script> 
+
+</body> 
+
+</html> 
